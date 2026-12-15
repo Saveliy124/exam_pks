@@ -359,7 +359,7 @@ try {
     process.exitCode = 1;
 } finally {
     await fs.writeFile(path.join(qa, 'browser-results.json'), JSON.stringify({
-        date: '2026-11-19',
+        date: new Date().toLocaleDateString('en-CA', {timeZone: 'Europe/Moscow'}),
         browser: 'Chromium (Yandex)',
         results,
         unhandledJavaScriptErrors: errors

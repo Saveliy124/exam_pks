@@ -1,5 +1,7 @@
 # Экзаменационный центр
 
+[Подготовка к демонстрации КР2, КР3 и КР4: проверки, сценарий и показ кода](docs/demo-readiness.md).
+
 **КР №4 для Android** — [запуск и руководство](android-client/README.md). На Mac откройте [Запустить КР4.command](Запустить%20КР4.command). Используйте учётную запись КР №3.
 
 КР3: **Spring Boot 3.5.16 / Java 21 → Spring Security и JWT → Spring Data JPA → PostgreSQL 17**. Веб-клиент на HTML/CSS/JavaScript раздается тем же backend. Система продолжает тему и таблицы КР1; отдельный JavaFX-клиент КР2 сохранен.

@@ -33,7 +33,7 @@ find_exam_device() {
   done
 }
 echo "Сборка Android-клиента"
-./gradlew --quiet assembleDebug
+./gradlew --quiet clean assembleDebug
 emulator_pid=""
 serial="$(find_exam_device)"
 if [[ -z "$serial" ]]; then
@@ -47,6 +47,12 @@ for i in {1..120}; do
   if [[ -n "$serial" ]] && adb -s "$serial" shell getprop sys.boot_completed | tr -d '\r' | grep -qx 1; then
     adb -s "$serial" install -r app/build/outputs/apk/debug/app-debug.apk
     adb -s "$serial" shell am start -W -n ru.mirea.examcenter.android.debug/ru.mirea.examcenter.android.ui.LoginActivity
+    # am start может вернуть Status: ok даже при падении Activity сразу после запуска.
+    sleep 3
+    if ! adb -s "$serial" shell pidof ru.mirea.examcenter.android.debug >/dev/null; then
+      echo "КР4 завершилась сразу после запуска. Проверьте adb logcat -b crash."
+      exit 1
+    fi
     echo "КР4 запущена. Используйте учётную запись КР3."
     if [[ -n "$emulator_pid" ]]; then
       echo "Окно запуска можно закрыть после завершения работы с эмулятором."
