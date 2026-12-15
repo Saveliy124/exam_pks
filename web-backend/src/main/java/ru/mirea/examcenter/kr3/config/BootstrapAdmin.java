@@ -15,7 +15,9 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
-/** Создаёт первого администратора только в пустой базе и только из внешних секретов. */
+/**
+ * Создаёт первого администратора только в пустой базе и только из внешних секретов.
+ */
 @Component
 public class BootstrapAdmin implements CommandLineRunner {
     private static final Logger log = LoggerFactory.getLogger(BootstrapAdmin.class);
@@ -45,9 +47,9 @@ public class BootstrapAdmin implements CommandLineRunner {
         email = email.trim().toLowerCase(Locale.ROOT);
         policy.validate(password, email);
         UserAccount admin = new UserAccount(UUID.randomUUID(), email,
-                properties.bootstrap().name() == null || properties.bootstrap().name().isBlank()
-                        ? "System Administrator" : properties.bootstrap().name().trim(),
-                encoder.encode(password), Set.of(Role.ADMIN, Role.OPERATOR, Role.VIEWER));
+            properties.bootstrap().name() == null || properties.bootstrap().name().isBlank()
+                ? "System Administrator" : properties.bootstrap().name().trim(),
+            encoder.encode(password), Set.of(Role.ADMIN, Role.OPERATOR, Role.VIEWER));
         admin.setPasswordChangeRequired(true);
         users.save(admin);
         log.info("Bootstrap administrator created for {}. Temporary password is never logged.", email);

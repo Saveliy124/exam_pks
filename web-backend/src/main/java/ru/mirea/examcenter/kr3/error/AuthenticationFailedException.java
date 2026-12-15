@@ -5,5 +5,7 @@ package ru.mirea.examcenter.kr3.error;
  * Это уменьшает возможность перебора зарегистрированных учётных записей.
  */
 public class AuthenticationFailedException extends RuntimeException {
-    public AuthenticationFailedException() { super("Неверные учётные данные или доступ временно заблокирован"); }
+    public AuthenticationFailedException() {
+        super("Неверные учётные данные или доступ временно заблокирован");
+    }
 }

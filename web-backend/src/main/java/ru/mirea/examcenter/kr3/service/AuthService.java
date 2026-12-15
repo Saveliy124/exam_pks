@@ -68,7 +68,9 @@ public class AuthService {
         this.dummyHash = passwordEncoder.encode("constant-dummy-password-never-used");
     }
 
-    /** Проверяет пароль и создаёт новую серверную сессию. */
+    /**
+     * Проверяет пароль и создаёт новую серверную сессию.
+     */
     @Transactional
     public AuthResponse login(LoginRequest request) {
         String email = normalizeEmail(request.email());
@@ -78,19 +80,19 @@ public class AuthService {
         boolean passwordMatches = safeMatches(request.password(), hash);
         if (user == null || !user.isEnabled() || attempts.isLocked(user) || !passwordMatches) {
             if (user != null && user.isEnabled()) attempts.recordFailure(user.getId());
-            audit.loginEvent(user,false);
+            audit.loginEvent(user, false);
             throw new AuthenticationFailedException();
         }
         attempts.recordSuccess(user.getId());
         AuthResponse response = issueSession(user);
-        audit.loginEvent(user,true);
+        audit.loginEvent(user, true);
         return response;
     }
 
     /**
      * Одноразово использует refresh-токен и немедленно заменяет его новым.
      */
-    @Transactional(noRollbackFor=AuthenticationFailedException.class)
+    @Transactional(noRollbackFor = AuthenticationFailedException.class)
     public AuthResponse refresh(String rawToken) {
         if (rawToken == null || rawToken.isBlank() || rawToken.length() > 512) {
             throw new AuthenticationFailedException();
@@ -102,7 +104,7 @@ public class AuthService {
             if (old.getReplacedBy() != null) {
                 sessions.revokeAllForUser(old.getUser().getId(), now);
                 audit.record("REFRESH_REUSE_DETECTED", "USER", old.getUser().getId(),
-                        "Обнаружено повторное использование refresh-токена", Map.of());
+                    "Обнаружено повторное использование refresh-токена", Map.of());
             }
             throw new AuthenticationFailedException();
         }
@@ -114,7 +116,7 @@ public class AuthService {
         String nextRaw = randomToken();
         Instant nextExpiry = now.plus(properties.jwt().refreshDays(), ChronoUnit.DAYS);
         RefreshSession next = new RefreshSession(UUID.randomUUID(), old.getUser(), hash(nextRaw), nextExpiry,
-                metadata.userAgent(), metadata.ipAddress());
+            metadata.userAgent(), metadata.ipAddress());
         sessions.save(next);
         old.setRevokedAt(now);
         old.setLastUsedAt(now);
@@ -124,7 +126,9 @@ public class AuthService {
         return new AuthResponse(access.token(), access.expiresAt(), nextRaw, nextExpiry, toCurrentUser(old.getUser()));
     }
 
-    /** Отзывает предъявленный refresh-токен; операция идемпотентна. */
+    /**
+     * Отзывает предъявленный refresh-токен; операция идемпотентна.
+     */
     @Transactional
     public void logout(String rawToken) {
         if (rawToken == null || rawToken.isBlank() || rawToken.length() > 512) return;
@@ -133,7 +137,9 @@ public class AuthService {
         });
     }
 
-    /** Возвращает актуальные права текущего пользователя. */
+    /**
+     * Возвращает актуальные права текущего пользователя.
+     */
     @Transactional(readOnly = true)
     public CurrentUser me() {
         return toCurrentUser(currentUser.requireEntity());
@@ -177,7 +183,7 @@ public class AuthService {
 
         if (!user.isPasswordChangeRequired()) {
             throw new ru.mirea.examcenter.kr3.error.BadRequestException(
-                    "Первичная смена пароля для этой учётной записи уже выполнена");
+                "Первичная смена пароля для этой учётной записи уже выполнена");
         }
 
         applyNewPassword(user, request.newPassword());
@@ -189,15 +195,17 @@ public class AuthService {
         users.saveAndFlush(user);
 
         audit.record("INITIAL_PASSWORD_CHANGED", "USER", user.getId(),
-                "Пользователь заменил временный пароль", Map.of());
+            "Пользователь заменил временный пароль", Map.of());
     }
 
-    /** Общая проверка и установка нового BCrypt-пароля. */
+    /**
+     * Общая проверка и установка нового BCrypt-пароля.
+     */
     private void applyNewPassword(UserAccount user, String newPassword) {
         passwordPolicy.validate(newPassword, user.getEmail());
         if (passwordEncoder.matches(newPassword, user.getPasswordHash())) {
             throw new ru.mirea.examcenter.kr3.error.BadRequestException(
-                    "Новый пароль должен отличаться от текущего");
+                "Новый пароль должен отличаться от текущего");
         }
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         user.invalidateAccessTokens();
@@ -213,7 +221,7 @@ public class AuthService {
         String rawRefresh = randomToken();
         Instant refreshExpiry = Instant.now().plus(properties.jwt().refreshDays(), ChronoUnit.DAYS);
         sessions.save(new RefreshSession(UUID.randomUUID(), user, hash(rawRefresh), refreshExpiry,
-                metadata.userAgent(), metadata.ipAddress()));
+            metadata.userAgent(), metadata.ipAddress()));
         return new AuthResponse(access.token(), access.expiresAt(), rawRefresh, refreshExpiry, toCurrentUser(user));
     }
 
@@ -238,12 +246,18 @@ public class AuthService {
 
     public static CurrentUser toCurrentUser(UserAccount user) {
         return new CurrentUser(user.getId(), user.getEmail(), user.getDisplayName(), SetCopy.copy(user.getRoles()),
-                user.isPasswordChangeRequired());
+            user.isPasswordChangeRequired());
     }
 
-    /** Маленький helper не позволяет случайно вернуть изменяемую Hibernate-коллекцию. */
+    /**
+     * Маленький helper не позволяет случайно вернуть изменяемую Hibernate-коллекцию.
+     */
     private static final class SetCopy {
-        private SetCopy() { }
-        private static <T> java.util.Set<T> copy(java.util.Set<T> value) { return java.util.Set.copyOf(value); }
+        private SetCopy() {
+        }
+
+        private static <T> java.util.Set<T> copy(java.util.Set<T> value) {
+            return java.util.Set.copyOf(value);
+        }
     }
 }

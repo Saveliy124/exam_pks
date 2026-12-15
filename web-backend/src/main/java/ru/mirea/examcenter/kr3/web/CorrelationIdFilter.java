@@ -14,7 +14,9 @@ import java.io.IOException;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
-/** Добавляет безопасный correlation ID в журнал и ответ. */
+/**
+ * Добавляет безопасный correlation ID в журнал и ответ.
+ */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class CorrelationIdFilter extends OncePerRequestFilter {
@@ -26,7 +28,7 @@ public class CorrelationIdFilter extends OncePerRequestFilter {
                                     FilterChain chain) throws ServletException, IOException {
         String supplied = request.getHeader(HEADER);
         String correlationId = supplied != null && SAFE.matcher(supplied).matches()
-                ? supplied : UUID.randomUUID().toString();
+            ? supplied : UUID.randomUUID().toString();
         MDC.put("correlationId", correlationId);
         response.setHeader(HEADER, correlationId);
         try {

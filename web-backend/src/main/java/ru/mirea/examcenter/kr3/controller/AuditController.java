@@ -11,7 +11,9 @@ import ru.mirea.examcenter.kr3.dto.PageResponse;
 import ru.mirea.examcenter.kr3.service.AuditService;
 import ru.mirea.examcenter.kr3.web.PageableFactory;
 
-/** REST-контур просмотра аудита. */
+/**
+ * REST-контур просмотра аудита.
+ */
 @RestController
 @RequestMapping("/api/admin/audit")
 @SecurityRequirement(name = "bearerAuth")

@@ -1,2 +1,3 @@
 package ru.mirea.examcenter.kr3.domain;
-public enum ApplicantStatus { ACTIVE, BLOCKED }
+
+public enum ApplicantStatus {ACTIVE, BLOCKED}

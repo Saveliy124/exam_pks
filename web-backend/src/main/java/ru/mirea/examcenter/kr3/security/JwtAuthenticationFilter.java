@@ -55,24 +55,30 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    /** Возвращает access JWT из Authorization, не доверяя другим схемам аутентификации. */
+    /**
+     * Возвращает access JWT из Authorization, не доверяя другим схемам аутентификации.
+     */
     private String bearerToken(HttpServletRequest request) {
         String header = request.getHeader("Authorization");
         return header != null && header.startsWith("Bearer ")
-                ? header.substring(7)
-                : null;
+            ? header.substring(7)
+            : null;
     }
 
-    /** Swagger cookie используется исключительно на Swagger/OpenAPI URL. */
+    /**
+     * Swagger cookie используется исключительно на Swagger/OpenAPI URL.
+     */
     private boolean isSwaggerRequest(HttpServletRequest request) {
         String uri = request.getRequestURI();
         return uri.equals("/swagger-ui.html")
-                || uri.startsWith("/swagger-ui/")
-                || uri.equals("/v3/api-docs")
-                || uri.startsWith("/v3/api-docs/");
+            || uri.startsWith("/swagger-ui/")
+            || uri.equals("/v3/api-docs")
+            || uri.startsWith("/v3/api-docs/");
     }
 
-    /** Безопасно извлекает нужный cookie, если браузер его прислал. */
+    /**
+     * Безопасно извлекает нужный cookie, если браузер его прислал.
+     */
     private String cookieValue(HttpServletRequest request, String name) {
         Cookie[] cookies = request.getCookies();
         if (cookies == null) {
@@ -104,17 +110,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             UUID userId = UUID.fromString(claims.getSubject());
 
             users.findById(userId)
-                    .filter(user -> user.isEnabled() && claims.get("sv", Long.class) != null && claims.get("sv", Long.class) == user.getSecurityVersion())
-                    .ifPresent(user -> {
-                        UserPrincipal principal = UserPrincipal.from(user);
-                        UsernamePasswordAuthenticationToken authentication =
-                                new UsernamePasswordAuthenticationToken(
-                                        principal,
-                                        null,
-                                        principal.getAuthorities()
-                                );
-                        SecurityContextHolder.getContext().setAuthentication(authentication);
-                    });
+                .filter(user -> user.isEnabled() && claims.get("sv", Long.class) != null && claims.get("sv", Long.class) == user.getSecurityVersion())
+                .ifPresent(user -> {
+                    UserPrincipal principal = UserPrincipal.from(user);
+                    UsernamePasswordAuthenticationToken authentication =
+                        new UsernamePasswordAuthenticationToken(
+                            principal,
+                            null,
+                            principal.getAuthorities()
+                        );
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                });
         } catch (RuntimeException ignored) {
             // Единый AuthenticationEntryPoint ниже по цепочке сформирует одинаковый 401.
             SecurityContextHolder.clearContext();

@@ -7,15 +7,17 @@ import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Конфигурирует документацию REST API. */
+/**
+ * Конфигурирует документацию REST API.
+ */
 @Configuration
 public class OpenApiConfig {
     @Bean
     public OpenAPI examCenterOpenApi() {
         return new OpenAPI()
-                .info(new Info().title("Экзаменационный центр REST API").version("1.0.0")
-                        .description("REST API КР3 для web и будущего Android-клиента. JavaFX КР2 работает отдельно."))
-                .components(new Components().addSecuritySchemes("bearerAuth",
-                        new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")));
+            .info(new Info().title("Экзаменационный центр REST API").version("1.0.0")
+                .description("REST API КР3 для web и будущего Android-клиента. JavaFX КР2 работает отдельно."))
+            .components(new Components().addSecuritySchemes("bearerAuth",
+                new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")));
     }
 }

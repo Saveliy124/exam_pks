@@ -12,7 +12,9 @@
     font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
@@ -20,9 +22,8 @@ body {
     display: grid;
     place-items: center;
     padding: 24px;
-    background:
-        radial-gradient(circle at 50% -10%, #e7edff 0, transparent 45%),
-        var(--bg);
+    background: radial-gradient(circle at 50% -10%, #e7edff 0, transparent 45%),
+    var(--bg);
     color: var(--text);
 }
 
@@ -64,7 +65,9 @@ body {
     color: var(--primary);
 }
 
-.server .code { color: var(--danger); }
+.server .code {
+    color: var(--danger);
+}
 
 h1 {
     margin: 26px 0 10px;
@@ -106,7 +109,9 @@ p {
     background: var(--primary);
 }
 
-.button.primary:hover { background: var(--primary-dark); }
+.button.primary:hover {
+    background: var(--primary-dark);
+}
 
 .hint {
     margin-top: 26px;

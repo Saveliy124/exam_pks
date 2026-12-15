@@ -1,0 +1,13 @@
+<resources>
+    <style name="Theme.ExamCenter" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorSecondary">@color/teal</item>
+        <item name="colorSurface">@android:color/white</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">@color/surface</item>
+        <item name="android:navigationBarColor">@color/surface</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+</resources>

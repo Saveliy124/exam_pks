@@ -1,5 +1,5 @@
 name: Exam Center KR3
-on: [push, pull_request]
+on: [ push, pull_request ]
 jobs:
   backend:
     runs-on: ubuntu-latest
@@ -10,7 +10,7 @@ jobs:
           POSTGRES_DB: exam_center_ci_test
           POSTGRES_USER: exam_test
           POSTGRES_PASSWORD: Test1!IsolatedDatabase
-        ports: ['55435:5432']
+        ports: [ '55435:5432' ]
         options: >-
           --health-cmd "pg_isready -U exam_test -d exam_center_ci_test"
           --health-interval 5s --health-timeout 5s --health-retries 20

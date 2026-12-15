@@ -27,7 +27,9 @@ public abstract class AuditedVersionedEntity {
     @Column(nullable = false)
     private Long version;
 
-    /** Заполняет временные метки перед первой вставкой. */
+    /**
+     * Заполняет временные метки перед первой вставкой.
+     */
     @PrePersist
     protected void onCreate() {
         Instant now = Instant.now();
@@ -35,14 +37,27 @@ public abstract class AuditedVersionedEntity {
         updatedAt = now;
     }
 
-    /** Обновляет техническую метку перед изменением. */
+    /**
+     * Обновляет техническую метку перед изменением.
+     */
     @PreUpdate
     protected void onUpdate() {
         updatedAt = Instant.now();
     }
 
-    public Instant getCreatedAt() { return createdAt; }
-    public Instant getUpdatedAt() { return updatedAt; }
-    public long getVersion() { return version == null ? 0 : version; }
-    public void setVersion(long version) { this.version = version; }
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public long getVersion() {
+        return version == null ? 0 : version;
+    }
+
+    public void setVersion(long version) {
+        this.version = version;
+    }
 }

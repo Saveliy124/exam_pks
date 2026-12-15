@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Экзаменационный центр</string>
+    <string name="back">Назад</string>
+    <string name="filters">Фильтры</string>
+    <string name="export_csv">Экспорт CSV</string>
+    <string name="import_csv">Импорт CSV</string>
+    <string name="new_exam">Новая заявка</string>
+    <string name="select">Выбрать заявку</string>
+    <string name="password_help">От 12 символов, до 72 байт. Нужны строчная и заглавная буквы, цифра и специальный символ.</string>
+    <string name="selected_count">Действия · %1$d</string>
+    <string name="page_count">%1$d / %2$d · %3$d</string>
+    <string name="retry_list">%1$s\nПотяните вниз для повтора</string>
+</resources>

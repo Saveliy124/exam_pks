@@ -25,7 +25,9 @@ public class LoginAttemptService {
         this.users = users;
     }
 
-    /** Фиксирует неудачу и включает временную блокировку после порога. */
+    /**
+     * Фиксирует неудачу и включает временную блокировку после порога.
+     */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void recordFailure(UUID userId) {
         users.lockById(userId).ifPresent(user -> {
@@ -38,7 +40,9 @@ public class LoginAttemptService {
         });
     }
 
-    /** Сбрасывает счётчик только после успешной проверки пароля. */
+    /**
+     * Сбрасывает счётчик только после успешной проверки пароля.
+     */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void recordSuccess(UUID userId) {
         users.lockById(userId).ifPresent(user -> {
@@ -47,7 +51,9 @@ public class LoginAttemptService {
         });
     }
 
-    /** Проверяет, действует ли блокировка. */
+    /**
+     * Проверяет, действует ли блокировка.
+     */
     public boolean isLocked(UserAccount user) {
         return user.getLockedUntil() != null && user.getLockedUntil().isAfter(Instant.now());
     }

@@ -27,7 +27,9 @@ import ru.mirea.examcenter.kr3.service.AuthService;
 import java.time.Duration;
 import java.time.Instant;
 
-/** REST endpoints аутентификации для web и native-клиентов. */
+/**
+ * REST endpoints аутентификации для web и native-клиентов.
+ */
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -41,7 +43,9 @@ public class AuthController {
         this.properties = properties;
     }
 
-    /** В web-режиме помещает refresh-токен только в HttpOnly cookie. */
+    /**
+     * В web-режиме помещает refresh-токен только в HttpOnly cookie.
+     */
     @PostMapping("/login")
     public AuthResponse login(@Valid @RequestBody LoginRequest request, HttpServletResponse response) {
         AuthResponse issued = auth.login(request);
@@ -53,7 +57,9 @@ public class AuthController {
         return issued;
     }
 
-    /** Ротирует refresh-токен из cookie либо native JSON-body. */
+    /**
+     * Ротирует refresh-токен из cookie либо native JSON-body.
+     */
     @PostMapping("/refresh")
     public AuthResponse refresh(@RequestBody(required = false) RefreshRequest request,
                                 @CookieValue(name = REFRESH_COOKIE, required = false) String cookie,
@@ -69,7 +75,9 @@ public class AuthController {
         return issued;
     }
 
-    /** Отзывает серверную сессию и очищает cookie. */
+    /**
+     * Отзывает серверную сессию и очищает cookie.
+     */
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(@RequestBody(required = false) RefreshRequest request,
                                        @CookieValue(name = REFRESH_COOKIE, required = false) String cookie,
@@ -97,7 +105,7 @@ public class AuthController {
      */
     @PostMapping("/change-initial-password")
     public ResponseEntity<Void> changeInitialPassword(
-            @Valid @RequestBody InitialPasswordChangeRequest request) {
+        @Valid @RequestBody InitialPasswordChangeRequest request) {
         auth.changeInitialPassword(request);
         return ResponseEntity.noContent().build();
     }
@@ -105,19 +113,19 @@ public class AuthController {
     private void setRefreshCookie(HttpServletResponse response, String value, Instant expiresAt) {
         Duration maxAge = Duration.between(Instant.now(), expiresAt);
         ResponseCookie cookie = ResponseCookie.from(REFRESH_COOKIE, value)
-                .httpOnly(true)
-                .secure(properties.cookieSecure())
-                .sameSite("Strict")
-                .path("/api/auth")
-                .maxAge(maxAge.isNegative() ? Duration.ZERO : maxAge)
-                .build();
+            .httpOnly(true)
+            .secure(properties.cookieSecure())
+            .sameSite("Strict")
+            .path("/api/auth")
+            .maxAge(maxAge.isNegative() ? Duration.ZERO : maxAge)
+            .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 
     private void clearRefreshCookie(HttpServletResponse response) {
         ResponseCookie cookie = ResponseCookie.from(REFRESH_COOKIE, "")
-                .httpOnly(true).secure(properties.cookieSecure()).sameSite("Strict")
-                .path("/api/auth").maxAge(Duration.ZERO).build();
+            .httpOnly(true).secure(properties.cookieSecure()).sameSite("Strict")
+            .path("/api/auth").maxAge(Duration.ZERO).build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 
@@ -141,31 +149,33 @@ public class AuthController {
         Duration maxAge = Duration.between(Instant.now(), issued.accessExpiresAt());
 
         ResponseCookie cookie = ResponseCookie.from(SWAGGER_COOKIE, issued.accessToken())
-                .httpOnly(true)
-                .secure(properties.cookieSecure())
-                .sameSite("Strict")
-                .path("/")
-                .maxAge(maxAge.isNegative() ? Duration.ZERO : maxAge)
-                .build();
+            .httpOnly(true)
+            .secure(properties.cookieSecure())
+            .sameSite("Strict")
+            .path("/")
+            .maxAge(maxAge.isNegative() ? Duration.ZERO : maxAge)
+            .build();
 
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 
-    /** Очищает административный Swagger-cookie при выходе или смене роли/контекста. */
+    /**
+     * Очищает административный Swagger-cookie при выходе или смене роли/контекста.
+     */
     private void clearSwaggerCookie(HttpServletResponse response) {
         ResponseCookie cookie = ResponseCookie.from(SWAGGER_COOKIE, "")
-                .httpOnly(true)
-                .secure(properties.cookieSecure())
-                .sameSite("Strict")
-                .path("/")
-                .maxAge(Duration.ZERO)
-                .build();
+            .httpOnly(true)
+            .secure(properties.cookieSecure())
+            .sameSite("Strict")
+            .path("/")
+            .maxAge(Duration.ZERO)
+            .build();
 
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 
     private static AuthResponse withoutRefreshToken(AuthResponse source) {
         return new AuthResponse(source.accessToken(), source.accessExpiresAt(), null,
-                source.refreshExpiresAt(), source.user());
+            source.refreshExpiresAt(), source.user());
     }
 }

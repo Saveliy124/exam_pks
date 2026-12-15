@@ -5,7 +5,9 @@ import ru.mirea.examcenter.kr3.error.BadRequestException;
 
 import java.util.Locale;
 
-/** Правила проверки паролей. */
+/**
+ * Правила проверки паролей.
+ */
 @Component
 public class PasswordPolicy {
 
@@ -17,9 +19,9 @@ public class PasswordPolicy {
             throw new BadRequestException("Пароль должен содержать от 12 до 72 символов, не более 72 байт UTF-8");
         }
         if (!password.chars().anyMatch(Character::isUpperCase)
-                || !password.chars().anyMatch(Character::isLowerCase)
-                || !password.chars().anyMatch(Character::isDigit)
-                || password.chars().allMatch(Character::isLetterOrDigit)) {
+            || !password.chars().anyMatch(Character::isLowerCase)
+            || !password.chars().anyMatch(Character::isDigit)
+            || password.chars().allMatch(Character::isLetterOrDigit)) {
             throw new BadRequestException("Пароль должен содержать верхний и нижний регистр, цифру и специальный символ");
         }
         String localPart = email == null ? "" : email.toLowerCase(Locale.ROOT).split("@", 2)[0];

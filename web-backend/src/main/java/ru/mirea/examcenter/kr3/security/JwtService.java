@@ -16,7 +16,9 @@ import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
-/** Создаёт и проверяет короткоживущие access JWT. */
+/**
+ * Создаёт и проверяет короткоживущие access JWT.
+ */
 @Service
 public class JwtService {
     private final AppProperties properties;
@@ -36,32 +38,36 @@ public class JwtService {
         this.key = Keys.hmacShaKeyFor(decoded);
     }
 
-    /** Выпускает access-токен и возвращает его срок истечения. */
+    /**
+     * Выпускает access-токен и возвращает его срок истечения.
+     */
     public IssuedAccessToken issue(UserAccount user) {
         Instant now = Instant.now();
         Instant expiresAt = now.plus(properties.jwt().accessMinutes(), ChronoUnit.MINUTES);
         List<String> roles = user.getRoles().stream().map(Enum::name).sorted().toList();
         String token = Jwts.builder()
-                .issuer(properties.jwt().issuer())
-                .subject(user.getId().toString())
-                .claim("email", user.getEmail())
-                .claim("name", user.getDisplayName())
-                .claim("roles", roles)
-                .claim("pwd", user.isPasswordChangeRequired())
-                .claim("sv", user.getSecurityVersion())
-                .issuedAt(Date.from(now))
-                .expiration(Date.from(expiresAt))
-                .id(UUID.randomUUID().toString())
-                .signWith(key)
-                .compact();
+            .issuer(properties.jwt().issuer())
+            .subject(user.getId().toString())
+            .claim("email", user.getEmail())
+            .claim("name", user.getDisplayName())
+            .claim("roles", roles)
+            .claim("pwd", user.isPasswordChangeRequired())
+            .claim("sv", user.getSecurityVersion())
+            .issuedAt(Date.from(now))
+            .expiration(Date.from(expiresAt))
+            .id(UUID.randomUUID().toString())
+            .signWith(key)
+            .compact();
         return new IssuedAccessToken(token, expiresAt);
     }
 
-    /** Проверяет подпись, issuer и expiration. */
+    /**
+     * Проверяет подпись, issuer и expiration.
+     */
     public Claims parse(String token) {
         try {
             return Jwts.parser().verifyWith(key).requireIssuer(properties.jwt().issuer())
-                    .build().parseSignedClaims(token).getPayload();
+                .build().parseSignedClaims(token).getPayload();
         } catch (RuntimeException ex) {
             throw new AuthenticationFailedException();
         }

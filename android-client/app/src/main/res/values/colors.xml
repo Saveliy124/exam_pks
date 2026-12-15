@@ -1,0 +1,8 @@
+<resources>
+    <color name="ink">#162449</color>
+    <color name="muted">#51617A</color>
+    <color name="primary">#364FC6</color>
+    <color name="surface">#F3F5FB</color>
+    <color name="teal">#00756B</color>
+    <color name="danger">#AA3243</color>
+</resources>

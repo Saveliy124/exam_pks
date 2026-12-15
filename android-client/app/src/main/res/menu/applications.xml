@@ -1,0 +1,5 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@+id/add" android:title="@string/new_exam" app:showAsAction="never"/>
+    <item android:id="@+id/importCsv" android:title="@string/import_csv"/>
+    <item android:id="@+id/exportCsv" android:title="@string/export_csv"/>
+</menu>

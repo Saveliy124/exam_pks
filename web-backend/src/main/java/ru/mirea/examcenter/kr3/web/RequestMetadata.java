@@ -5,7 +5,9 @@ import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
-/** Безопасно собирает ограниченную метаинформацию текущего HTTP-запроса. */
+/**
+ * Безопасно собирает ограниченную метаинформацию текущего HTTP-запроса.
+ */
 @Component
 @RequestScope
 public class RequestMetadata {
@@ -15,14 +17,21 @@ public class RequestMetadata {
         this.request = request;
     }
 
-    public String correlationId() { return MDC.get("correlationId"); }
-    public String userAgent() { return trim(request.getHeader("User-Agent"), 500); }
+    public String correlationId() {
+        return MDC.get("correlationId");
+    }
+
+    public String userAgent() {
+        return trim(request.getHeader("User-Agent"), 500);
+    }
 
     /**
      * Использует remoteAddr. Доверие к X-Forwarded-For делегировано настроенному reverse proxy,
      * иначе клиент мог бы подменить IP простой строкой заголовка.
      */
-    public String ipAddress() { return trim(request.getRemoteAddr(), 64); }
+    public String ipAddress() {
+        return trim(request.getRemoteAddr(), 64);
+    }
 
     private static String trim(String value, int max) {
         if (value == null) return null;

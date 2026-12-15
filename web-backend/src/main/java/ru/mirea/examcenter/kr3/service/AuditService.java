@@ -20,7 +20,9 @@ import ru.mirea.examcenter.kr3.web.RequestMetadata;
 import java.util.Map;
 import java.util.UUID;
 
-/** Создаёт и читает журнал значимых действий. */
+/**
+ * Создаёт и читает журнал значимых действий.
+ */
 @Service
 public class AuditService {
     private final AuditEventRepository events;
@@ -49,20 +51,22 @@ public class AuditService {
             }
         }
         events.save(new AuditEvent(UUID.randomUUID(),
-                principal == null ? null : principal.id(),
-                principal == null ? null : principal.email(),
-                eventType, entityType, entityId, summary,
-                metadata.correlationId(), metadata.ipAddress(), metadata.userAgent(), json));
+            principal == null ? null : principal.id(),
+            principal == null ? null : principal.email(),
+            eventType, entityType, entityId, summary,
+            metadata.correlationId(), metadata.ipAddress(), metadata.userAgent(), json));
     }
 
-    @Transactional(propagation=Propagation.REQUIRES_NEW)
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void loginEvent(UserAccount user, boolean success) {
-        events.save(new AuditEvent(UUID.randomUUID(),user==null?null:user.getId(),user==null?null:user.getEmail(),
-            success?"LOGIN_SUCCESS":"LOGIN_FAILED","USER",user==null?null:user.getId(),
-            success?"Успешный вход":"Неудачная попытка входа",metadata.correlationId(),metadata.ipAddress(),metadata.userAgent(),null));
+        events.save(new AuditEvent(UUID.randomUUID(), user == null ? null : user.getId(), user == null ? null : user.getEmail(),
+            success ? "LOGIN_SUCCESS" : "LOGIN_FAILED", "USER", user == null ? null : user.getId(),
+            success ? "Успешный вход" : "Неудачная попытка входа", metadata.correlationId(), metadata.ipAddress(), metadata.userAgent(), null));
     }
 
-    /** Ищет записи аудита по разрешённым полям. */
+    /**
+     * Ищет записи аудита по разрешённым полям.
+     */
     @Transactional(readOnly = true)
     public Page<AuditResponse> search(String query, Pageable pageable) {
         String normalized = query == null ? "" : query.trim().toLowerCase();
@@ -70,24 +74,24 @@ public class AuditService {
             if (normalized.isBlank()) return cb.conjunction();
             String like = "%" + normalized + "%";
             return cb.or(
-                    cb.like(cb.lower(root.get("actorEmail")), like),
-                    cb.like(cb.lower(root.get("eventType")), like),
-                    cb.like(cb.lower(root.get("entityType")), like),
-                    cb.like(cb.lower(root.get("summary")), like),
-                    cb.like(cb.lower(root.get("correlationId")), like));
+                cb.like(cb.lower(root.get("actorEmail")), like),
+                cb.like(cb.lower(root.get("eventType")), like),
+                cb.like(cb.lower(root.get("entityType")), like),
+                cb.like(cb.lower(root.get("summary")), like),
+                cb.like(cb.lower(root.get("correlationId")), like));
         };
         return events.findAll(spec, pageable).map(AuditService::toResponse);
     }
 
     private static AuditResponse toResponse(AuditEvent event) {
         return new AuditResponse(event.getId(), event.getActorId(), event.getActorEmail(),
-                event.getEventType(), event.getEntityType(), event.getEntityId(), event.getSummary(),
-                event.getCorrelationId(), event.getIpAddress(), event.getOccurredAt(), event.getDetailsJson());
+            event.getEventType(), event.getEntityType(), event.getEntityId(), event.getSummary(),
+            event.getCorrelationId(), event.getIpAddress(), event.getOccurredAt(), event.getDetailsJson());
     }
 
     private static UserPrincipal currentPrincipal() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return authentication != null && authentication.getPrincipal() instanceof UserPrincipal principal
-                ? principal : null;
+            ? principal : null;
     }
 }

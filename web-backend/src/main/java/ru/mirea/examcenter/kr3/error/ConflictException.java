@@ -1,6 +1,10 @@
 package ru.mirea.examcenter.kr3.error;
 
-/** Сигнал бизнес-конфликта или устаревшей версии объекта. */
+/**
+ * Сигнал бизнес-конфликта или устаревшей версии объекта.
+ */
 public class ConflictException extends RuntimeException {
-    public ConflictException(String message) { super(message); }
+    public ConflictException(String message) {
+        super(message);
+    }
 }

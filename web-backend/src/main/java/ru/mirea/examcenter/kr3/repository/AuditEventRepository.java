@@ -6,6 +6,8 @@ import ru.mirea.examcenter.kr3.domain.AuditEvent;
 
 import java.util.UUID;
 
-/** Persistence gateway for immutable audit records. */
+/**
+ * Persistence gateway for immutable audit records.
+ */
 public interface AuditEventRepository extends JpaRepository<AuditEvent, UUID>, JpaSpecificationExecutor<AuditEvent> {
 }

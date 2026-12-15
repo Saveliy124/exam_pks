@@ -7,7 +7,9 @@ import ru.mirea.examcenter.kr3.domain.UserAccount;
 import ru.mirea.examcenter.kr3.error.AuthenticationFailedException;
 import ru.mirea.examcenter.kr3.repository.UserAccountRepository;
 
-/** Получает текущего пользователя в сервисном слое. */
+/**
+ * Получает текущего пользователя в сервисном слое.
+ */
 @Component
 public class CurrentUserService {
     private final UserAccountRepository users;
@@ -25,7 +27,7 @@ public class CurrentUserService {
             throw new AuthenticationFailedException();
         }
         return users.findById(principal.id()).filter(UserAccount::isEnabled)
-                .orElseThrow(AuthenticationFailedException::new);
+            .orElseThrow(AuthenticationFailedException::new);
     }
 
     public UserPrincipal requirePrincipal() {

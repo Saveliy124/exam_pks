@@ -13,7 +13,7 @@ services:
     volumes:
       - exam_web_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB" ]
       interval: 3s
       timeout: 3s
       retries: 30
@@ -43,7 +43,7 @@ services:
     ports:
       - "127.0.0.1:${EXAM_WEB_PORT:-8080}:8080"
     healthcheck:
-      test: ["CMD", "java", "-cp", "/app/probe", "ru.mirea.examcenter.kr3.config.HealthProbe"]
+      test: [ "CMD", "java", "-cp", "/app/probe", "ru.mirea.examcenter.kr3.config.HealthProbe" ]
       interval: 5s
       timeout: 5s
       retries: 30

@@ -9,32 +9,42 @@ import java.time.Instant;
 import java.util.Set;
 import java.util.UUID;
 
-/** DTO-контракты аутентификации. */
+/**
+ * DTO-контракты аутентификации.
+ */
 public final class AuthDtos {
     private AuthDtos() {
     }
 
-    /** Тип клиента определяет способ доставки refresh-токена. */
-    public enum ClientType { WEB, NATIVE }
+    /**
+     * Тип клиента определяет способ доставки refresh-токена.
+     */
+    public enum ClientType {WEB, NATIVE}
 
-    /** Запрос входа. */
+    /**
+     * Запрос входа.
+     */
     public record LoginRequest(
-            @NotBlank @Email @Size(max = 254) String email,
-            @NotBlank @Size(max = 128) String password,
-            ClientType clientType) {
+        @NotBlank @Email @Size(max = 254) String email,
+        @NotBlank @Size(max = 128) String password,
+        ClientType clientType) {
         public ClientType effectiveClientType() {
             return clientType == null ? ClientType.NATIVE : clientType;
         }
     }
 
-    /** Запрос ротации native refresh-токена. */
+    /**
+     * Запрос ротации native refresh-токена.
+     */
     public record RefreshRequest(@Size(max = 512) String refreshToken) {
     }
 
-    /** Запрос безопасной смены пароля. */
+    /**
+     * Запрос безопасной смены пароля.
+     */
     public record ChangePasswordRequest(
-            @NotBlank @Size(max = 128) String currentPassword,
-            @NotBlank @Size(max = 128) String newPassword) {
+        @NotBlank @Size(max = 128) String currentPassword,
+        @NotBlank @Size(max = 128) String newPassword) {
     }
 
     /**
@@ -44,24 +54,28 @@ public final class AuthDtos {
      * паролем и имеет действующий access JWT.</p>
      */
     public record InitialPasswordChangeRequest(
-            @NotBlank @Size(max = 128) String newPassword) {
+        @NotBlank @Size(max = 128) String newPassword) {
     }
 
-    /** Публичная информация об авторизованном пользователе. */
+    /**
+     * Публичная информация об авторизованном пользователе.
+     */
     public record CurrentUser(
-            UUID id,
-            String email,
-            String displayName,
-            Set<Role> roles,
-            boolean passwordChangeRequired) {
+        UUID id,
+        String email,
+        String displayName,
+        Set<Role> roles,
+        boolean passwordChangeRequired) {
     }
 
-    /** Результат входа или refresh. */
+    /**
+     * Результат входа или refresh.
+     */
     public record AuthResponse(
-            String accessToken,
-            Instant accessExpiresAt,
-            String refreshToken,
-            Instant refreshExpiresAt,
-            CurrentUser user) {
+        String accessToken,
+        Instant accessExpiresAt,
+        String refreshToken,
+        Instant refreshExpiresAt,
+        CurrentUser user) {
     }
 }

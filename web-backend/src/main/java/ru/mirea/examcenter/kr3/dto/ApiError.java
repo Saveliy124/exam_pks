@@ -10,11 +10,11 @@ import java.util.Map;
  * внутренних классов в ответ не включаются.</p>
  */
 public record ApiError(
-        Instant timestamp,
-        int status,
-        String code,
-        String message,
-        String path,
-        String correlationId,
-        Map<String, String> validationErrors) {
+    Instant timestamp,
+    int status,
+    String code,
+    String message,
+    String path,
+    String correlationId,
+    Map<String, String> validationErrors) {
 }

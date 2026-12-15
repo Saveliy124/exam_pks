@@ -1,2 +1,3 @@
 package ru.mirea.examcenter.kr3.domain;
-public enum ExaminerStatus { ACTIVE, INACTIVE }
+
+public enum ExaminerStatus {ACTIVE, INACTIVE}

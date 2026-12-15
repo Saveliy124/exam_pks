@@ -25,7 +25,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Административное управление пользователями без раскрытия хешей паролей. */
+/**
+ * Административное управление пользователями без раскрытия хешей паролей.
+ */
 @Service
 public class UserAdminService {
     private final UserAccountRepository users;
@@ -54,10 +56,11 @@ public class UserAdminService {
     @Transactional
     public UserResponse create(CreateUserRequest request) {
         String email = normalizeEmail(request.email());
-        if (users.existsByEmailIgnoreCase(email)) throw new ConflictException("Пользователь с таким email уже существует");
+        if (users.existsByEmailIgnoreCase(email))
+            throw new ConflictException("Пользователь с таким email уже существует");
         policy.validate(request.temporaryPassword(), email);
         UserAccount user = new UserAccount(UUID.randomUUID(), email, request.displayName().trim(),
-                encoder.encode(request.temporaryPassword()), normalizeRoles(request.roles()));
+            encoder.encode(request.temporaryPassword()), normalizeRoles(request.roles()));
         user.setPasswordChangeRequired(true);
         users.saveAndFlush(user);
         audit.record("USER_CREATED", "USER", user.getId(), "Создан пользователь " + email, Map.of("roles", user.getRoles()));
@@ -67,7 +70,8 @@ public class UserAdminService {
     @Transactional
     public UserResponse update(UUID id, UpdateUserRequest request) {
         UserAccount user = require(id);
-        if (request.version() != user.getVersion()) throw new ConflictException("Пользователь уже изменён. Обновите список");
+        if (request.version() != user.getVersion())
+            throw new ConflictException("Пользователь уже изменён. Обновите список");
         String email = normalizeEmail(request.email());
         users.findByEmailIgnoreCase(email).filter(other -> !other.getId().equals(id)).ifPresent(other -> {
             throw new ConflictException("Пользователь с таким email уже существует");
@@ -105,14 +109,15 @@ public class UserAdminService {
     }
 
     private static Set<Role> normalizeRoles(Set<Role> roles) {
-        if (roles == null || roles.isEmpty()) throw new ConflictException("У пользователя должна быть хотя бы одна роль");
+        if (roles == null || roles.isEmpty())
+            throw new ConflictException("У пользователя должна быть хотя бы одна роль");
         return Set.copyOf(roles);
     }
 
     private static UserResponse toResponse(UserAccount user) {
         return new UserResponse(user.getId(), user.getEmail(), user.getDisplayName(), user.isEnabled(),
-                user.isPasswordChangeRequired(), Set.copyOf(user.getRoles()), user.getLockedUntil(),
-                user.getCreatedAt(), user.getUpdatedAt(), user.getVersion());
+            user.isPasswordChangeRequired(), Set.copyOf(user.getRoles()), user.getLockedUntil(),
+            user.getCreatedAt(), user.getUpdatedAt(), user.getVersion());
     }
 
     private static String normalizeEmail(String email) {

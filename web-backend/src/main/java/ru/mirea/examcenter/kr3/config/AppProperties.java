@@ -18,26 +18,32 @@ import java.util.List;
 @Validated
 @ConfigurationProperties(prefix = "app")
 public record AppProperties(
-        @Valid Jwt jwt,
-        @Valid Bootstrap bootstrap,
-        @Valid Cors cors,
-        boolean cookieSecure,
-        boolean permanentDeleteEnabled,
-        @Valid ImportLimits importLimits) {
+    @Valid Jwt jwt,
+    @Valid Bootstrap bootstrap,
+    @Valid Cors cors,
+    boolean cookieSecure,
+    boolean permanentDeleteEnabled,
+    @Valid ImportLimits importLimits) {
 
-    /** Настройки JWT и срока жизни сессии. */
+    /**
+     * Настройки JWT и срока жизни сессии.
+     */
     public record Jwt(
-            @NotBlank String secretBase64,
-            @NotBlank String issuer,
-            @Min(1) long accessMinutes,
-            @Min(1) long refreshDays) {
+        @NotBlank String secretBase64,
+        @NotBlank String issuer,
+        @Min(1) long accessMinutes,
+        @Min(1) long refreshDays) {
     }
 
-    /** Данные одноразового bootstrap-администратора. */
+    /**
+     * Данные одноразового bootstrap-администратора.
+     */
     public record Bootstrap(String email, String name, String password) {
     }
 
-    /** Белый список origin для браузерных клиентов. */
+    /**
+     * Белый список origin для браузерных клиентов.
+     */
     public record Cors(String allowedOrigins) {
         /**
          * Возвращает нормализованный список origin без пустых элементов.
@@ -49,13 +55,15 @@ public record AppProperties(
                 return List.of();
             }
             return Arrays.stream(allowedOrigins.split(","))
-                    .map(String::trim)
-                    .filter(value -> !value.isBlank())
-                    .toList();
+                .map(String::trim)
+                .filter(value -> !value.isBlank())
+                .toList();
         }
     }
 
-    /** Ограничения защищённого CSV-импорта. */
+    /**
+     * Ограничения защищённого CSV-импорта.
+     */
     public record ImportLimits(@Min(1) int maxRows) {
     }
 }

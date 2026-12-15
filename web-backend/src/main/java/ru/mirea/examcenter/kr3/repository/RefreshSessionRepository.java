@@ -9,7 +9,9 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Persistence gateway for rotating refresh sessions. */
+/**
+ * Persistence gateway for rotating refresh sessions.
+ */
 public interface RefreshSessionRepository extends JpaRepository<RefreshSession, UUID> {
     @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
     Optional<RefreshSession> findByTokenHash(String tokenHash);

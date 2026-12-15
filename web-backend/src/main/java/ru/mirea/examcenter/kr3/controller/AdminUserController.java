@@ -22,7 +22,9 @@ import ru.mirea.examcenter.kr3.web.PageableFactory;
 
 import java.util.UUID;
 
-/** Административный REST-контур учётных записей. */
+/**
+ * Административный REST-контур учётных записей.
+ */
 @RestController
 @RequestMapping("/api/admin/users")
 @SecurityRequirement(name = "bearerAuth")

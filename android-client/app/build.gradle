@@ -1,0 +1,85 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'ru.mirea.examcenter.android'
+    compileSdk 37
+
+    defaultConfig {
+        applicationId "ru.mirea.examcenter.android"
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName "1.0.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        // Release никогда не должен случайно уехать на локальный HTTP backend.
+        buildConfigField "String", "API_BASE_URL", '"https://example.invalid/api/"'
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+            def debugApi = project.findProperty('EXAM_CENTER_DEBUG_API_URL') ?: 'http://10.0.2.2:8080/api/'
+            buildConfigField "String", "API_BASE_URL", '"' + debugApi + '"'
+        }
+
+        release {
+            minifyEnabled true
+            shrinkResources true
+            def releaseApi = project.findProperty('EXAM_CENTER_API_URL') ?: 'https://example.invalid/api/'
+            if (!releaseApi.startsWith("https://") || !releaseApi.endsWith("/")) throw new GradleException("EXAM_CENTER_API_URL должен начинаться с https:// и заканчиваться на /")
+            buildConfigField "String", "API_BASE_URL", '"' + releaseApi + '"'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    packaging {
+        resources.excludes += [
+                'META-INF/DEPENDENCIES',
+                'META-INF/LICENSE',
+                'META-INF/LICENSE.txt',
+                'META-INF/NOTICE',
+                'META-INF/NOTICE.txt'
+        ]
+    }
+}
+
+dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
+
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.activity:activity:1.10.1'
+    implementation 'androidx.coordinatorlayout:coordinatorlayout:1.2.0'
+    implementation 'androidx.recyclerview:recyclerview:1.4.0'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+    implementation 'com.google.android.material:material:1.12.0'
+
+    implementation 'com.squareup.retrofit2:retrofit:2.11.0'
+    implementation 'com.squareup.retrofit2:converter-gson:2.11.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'com.google.code.gson:gson:2.11.0'
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
+}
+
+// Additional REST contract suite, run only against a disposable Docker instance.
+if (project.hasProperty('kr4ContractTest')) {
+    android.sourceSets.test.java.srcDir 'src/contractTest/java'
+    tasks.withType(Test).configureEach { outputs.upToDateWhen { false } }
+}

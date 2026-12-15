@@ -17,15 +17,17 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.Set;
 
-/** Запрещает использовать временный пароль как постоянную рабочую сессию. */
+/**
+ * Запрещает использовать временный пароль как постоянную рабочую сессию.
+ */
 @Component
 public class PasswordChangeRequiredFilter extends OncePerRequestFilter {
     private static final Set<String> ALLOWED = Set.of(
-            "/api/auth/me",
-            "/api/auth/change-password",
-            "/api/auth/change-initial-password",
-            "/api/auth/logout",
-            "/api/auth/refresh");
+        "/api/auth/me",
+        "/api/auth/change-password",
+        "/api/auth/change-initial-password",
+        "/api/auth/logout",
+        "/api/auth/refresh");
     private final ObjectMapper objectMapper;
 
     public PasswordChangeRequiredFilter(ObjectMapper objectMapper) {
@@ -37,13 +39,13 @@ public class PasswordChangeRequiredFilter extends OncePerRequestFilter {
                                     FilterChain chain) throws ServletException, IOException {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (request.getRequestURI().startsWith("/api/") && !ALLOWED.contains(request.getRequestURI())
-                && authentication != null && authentication.getPrincipal() instanceof UserPrincipal principal
-                && principal.passwordChangeRequired()) {
+            && authentication != null && authentication.getPrincipal() instanceof UserPrincipal principal
+            && principal.passwordChangeRequired()) {
             response.setStatus(403);
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             objectMapper.writeValue(response.getOutputStream(), new ApiError(Instant.now(), 403,
-                    "PASSWORD_CHANGE_REQUIRED", "Необходимо заменить временный пароль",
-                    request.getRequestURI(), response.getHeader("X-Correlation-ID"), Map.of()));
+                "PASSWORD_CHANGE_REQUIRED", "Необходимо заменить временный пароль",
+                request.getRequestURI(), response.getHeader("X-Correlation-ID"), Map.of()));
             return;
         }
         chain.doFilter(request, response);
